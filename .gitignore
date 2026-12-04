@@ -1,0 +1,16 @@
+.venv/
+build/
+dist/
+release/
+__pycache__/
+# Ban sao luu flash co the chua mat khau Wi-Fi va token thiet bi
+backups/
+*.bin
+# Thong tin may chu va khoa: khong bao gio dua len git
+tools/publish.local
+*.pem
+*.key
+*.pfx
+.env
+# Ban thiet ke goc
+design/mockup.webp

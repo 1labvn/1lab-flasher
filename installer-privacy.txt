@@ -1,0 +1,11 @@
+﻿QUYỀN RIÊNG TƯ / PRIVACY
+
+1LAB Flasher không gửi số liệu sử dụng hay thông tin thiết bị của bạn.
+Phần mềm chỉ kết nối 1lab.vn để kiểm tra bản cập nhật (có thể tắt ở bước sau hoặc trong Settings)
+và để lấy Kho Firmware khi bạn mở trang Firmware.
+
+1LAB Flasher sends no usage data or device information.
+It contacts 1lab.vn only to check for updates (can be disabled in the next step or in Settings)
+and to list firmware when you open the Firmware page.
+
+Chi tiết / Details: PRIVACY.md trong thư mục mã nguồn.

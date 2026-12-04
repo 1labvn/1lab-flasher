@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>1LAB Flasher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<aside id="sidebar">
+  <div class="logo pywebview-drag-region"><img src="assets/logo.svg" alt="1LAB"></div>
+  <nav id="nav">
+    <button data-page="dashboard" class="active"><i data-icon="bolt-fill"></i>Dashboard</button>
+    <button data-page="devices"><i data-icon="chip"></i>Devices</button>
+    <button data-page="firmware"><i data-icon="layers"></i>Firmware</button>
+    <button data-page="history"><i data-icon="history"></i>Flash History</button>
+    <button data-page="settings"><i data-icon="gear"></i>Settings</button>
+  </nav>
+  <div class="brand">
+    <img src="assets/mascot.png" alt="">
+    <h3><span>1</span>LAB Flasher</h3>
+    <p>Công cụ nạp firmware đa nền tảng<br>cho các thiết bị IoT &amp; Robotics</p>
+    <div class="platforms">
+      <span class="on" title="Windows (bản này)"><i data-icon="windows"></i></span>
+      <span title="macOS: chưa phát hành"><i data-icon="apple"></i></span>
+      <span title="Android: chưa phát hành"><i data-icon="android"></i></span>
+      <span title="iOS: chưa phát hành"><b>iOS</b></span>
+    </div>
+  </div>
+</aside>
+
+<div id="right">
+  <header id="titlebar" class="pywebview-drag-region">
+    <h1 class="pywebview-drag-region">1LAB Flasher</h1>
+    <span id="version" class="badge">v1.4.1</span>
+    <button id="update-badge" hidden></button>
+    <div class="window-buttons">
+      <button id="win-min" title="Thu nhỏ"><i data-icon="minus"></i></button>
+      <button id="win-max" title="Phóng to"><i data-icon="square"></i></button>
+      <button id="win-close" title="Đóng"><i data-icon="x"></i></button>
+    </div>
+  </header>
+
+  <div id="body">
+    <main>
+      <!-- ================= DASHBOARD ================= -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <i data-icon="bolt" class="big"></i>
+          <div><h2>Nạp Firmware</h2><p>Kết nối thiết bị, chọn firmware và bắt đầu nạp</p></div>
+        </div>
+
+        <div class="hero">
+          <img src="assets/board.png" alt="">
+          <div class="hero-info">
+            <span id="status-pill" class="pill off"><i data-icon="check"></i><b>Chưa kết nối</b></span>
+            <h3 id="hero-name">Chưa có thiết bị</h3>
+            <div class="specs">
+              <span><i data-icon="chip"></i>Chip: <b id="hero-chip">—</b></span>
+              <span><i data-icon="database"></i>Flash: <b id="hero-flash">—</b></span>
+              <span><i data-icon="memory"></i>PSRAM: <b id="hero-psram">—</b></span>
+            </div>
+          </div>
+          <div class="hero-port">
+            <label><i data-icon="usb"></i>Cổng kết nối</label>
+            <div class="port-box"><b id="hero-port">—</b><button id="copy-port" title="Sao chép tên cổng"><i data-icon="copy"></i></button></div>
+          </div>
+        </div>
+
+        <div class="tabs" id="tabs">
+          <button data-tab="single" class="active"><i data-icon="bolt-fill"></i>Nạp Firmware</button>
+          <button data-tab="multi"><i data-icon="file"></i>Nạp nhiều file</button>
+          <button data-tab="ota"><i data-icon="wifi"></i>OTA (Wi-Fi)</button>
+          <button data-tab="tools"><i data-icon="tools"></i>Tiện ích</button>
+        </div>
+
+        <div class="panel work">
+          <!-- Nạp một file -->
+          <div class="tab active" id="tab-single">
+            <label class="title">Chọn file firmware</label>
+            <div class="file-row">
+              <div class="field file" id="file-box" title="Bấm để chọn file">
+                <i data-icon="file"></i><span id="file-name" class="muted">Chưa chọn file .bin</span><span id="file-size"></span>
+              </div>
+              <button class="icon-btn" id="browse" title="Chọn file"><i data-icon="folder"></i></button>
+            </div>
+            <div class="grid3">
+              <div><label>Cổng kết nối (COM/USB)</label>
+                <div class="field select"><i data-icon="usb"></i><select class="port-select"></select></div></div>
+              <div><label>Tốc độ (Baud rate)</label>
+                <div class="field select"><i data-icon="gauge"></i><select id="baud">
+                  <option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>1500000</option><option>2000000</option>
+                </select></div></div>
+              <div><label>Địa chỉ nạp (Flash Address)</label>
+                <div class="field select"><i data-icon="layers"></i><select id="address">
+                  <option value="0x0000">0x0000</option><option value="0x1000">0x1000</option><option value="0x2000">0x2000</option><option value="0x8000">0x8000</option><option value="0x10000">0x10000</option><option value="custom">Tùy chỉnh…</option>
+                </select><input id="address-custom" placeholder="0x20000" spellcheck="false" hidden></div></div>
+            </div>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="erase"><span></span>Xóa flash trước khi nạp (Erase)</label>
+              <label class="check"><input type="checkbox" id="verify"><span></span>Kiểm tra sau khi nạp (Verify)</label>
+            </div>
+            <div class="actions">
+              <button class="btn primary job" id="flash"><i data-icon="bolt-fill"></i>Nạp Firmware (Flash)</button>
+              <button class="btn outline job" id="erase-flash"><i data-icon="eraser"></i>Xóa Flash (Erase)</button>
+              <button class="btn stop"><i data-icon="stop"></i>Dừng</button>
+            </div>
+          </div>
+
+          <!-- Nạp nhiều file -->
+          <div class="tab" id="tab-multi">
+            <div class="row-head">
+              <label class="title">Danh sách file và địa chỉ nạp</label>
+              <div class="mini">
+                <button id="add-row"><i data-icon="plus"></i>Thêm file</button>
+                <button id="load-args"><i data-icon="file"></i>Mở flasher_args.json</button>
+              </div>
+            </div>
+            <div id="rows" class="rows"></div>
+            <div class="inline">
+              <label>Cổng</label><div class="field select small"><select class="port-select"></select></div>
+              <label class="check"><input type="checkbox" id="multi-erase"><span></span>Xóa flash trước khi nạp</label>
+              <label class="check"><input type="checkbox" id="multi-verify"><span></span>Kiểm tra sau khi nạp</label>
+            </div>
+            <div class="actions">
+              <button class="btn primary job" id="flash-multi"><i data-icon="bolt-fill"></i>Nạp tất cả file</button>
+              <button class="btn outline job" id="merge"><i data-icon="layers"></i>Gộp thành 1 file</button>
+              <button class="btn stop"><i data-icon="stop"></i>Dừng</button>
+            </div>
+          </div>
+
+          <!-- OTA -->
+          <div class="tab" id="tab-ota">
+            <label class="title">File firmware cho OTA</label>
+            <div class="file-row">
+              <div class="field file" id="ota-box"><i data-icon="file"></i><span id="ota-name" class="muted">Chưa chọn file .bin</span><span id="ota-size"></span></div>
+              <button class="icon-btn" id="ota-browse" title="Chọn file"><i data-icon="folder"></i></button>
+            </div>
+            <div class="grid3">
+              <div><label>Địa chỉ IP / hostname</label><div class="field"><i data-icon="wifi"></i><input id="ota-host" placeholder="192.168.1.50" spellcheck="false"></div></div>
+              <div><label>Cổng OTA</label><div class="field"><i data-icon="usb"></i><input id="ota-port" inputmode="numeric" value="3232"></div></div>
+              <div><label>Mật khẩu (nếu có)</label><div class="field"><i data-icon="key"></i><input id="ota-password" type="password"></div></div>
+            </div>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="ota-fs"><span></span>Đây là ảnh hệ thống file (SPIFFS/LittleFS)</label>
+              <span class="muted">Thiết bị cần chạy sẵn firmware có ArduinoOTA.</span>
+            </div>
+            <div class="actions">
+              <button class="btn primary job" id="ota-start"><i data-icon="wifi"></i>Nạp qua Wi-Fi</button>
+              <button class="btn stop"><i data-icon="stop"></i>Dừng</button>
+            </div>
+          </div>
+
+          <!-- Tiện ích -->
+          <div class="tab" id="tab-tools">
+            <label class="title">Tiện ích thiết bị</label>
+            <div class="tool-grid">
+              <button class="tool job" data-util="chip_info"><i data-icon="info"></i><b>Thông tin chip</b><span>Loại chip, tính năng, dung lượng flash</span></button>
+              <button class="tool job" data-util="mac"><i data-icon="chip"></i><b>Đọc địa chỉ MAC</b><span>MAC gốc ghi trong eFuse</span></button>
+              <button class="tool job" data-util="security"><i data-icon="key"></i><b>Trạng thái bảo mật</b><span>Secure Boot, mã hoá flash</span></button>
+              <button class="tool job" data-util="backup"><i data-icon="download"></i><b>Sao lưu Flash</b><span>Đọc toàn bộ flash ra file .bin</span></button>
+              <button class="tool job" data-util="image_info"><i data-icon="file"></i><b>Phân tích firmware</b><span>Xem header của file đã chọn</span></button>
+            </div>
+            <div class="actions"><button class="btn stop"><i data-icon="stop"></i>Dừng</button></div>
+          </div>
+
+          <div class="progress-row">
+            <div class="progress"><div id="bar"></div></div><b id="percent">0%</b>
+          </div>
+          <div class="status-row">
+            <span id="status"><i data-icon="check"></i><b>Sẵn sàng</b></span>
+            <span class="stat"><i data-icon="clock"></i>Thời gian: <em id="elapsed">—</em></span>
+            <span class="stat"><i data-icon="gauge"></i>Tốc độ: <em id="speed">—</em></span>
+          </div>
+        </div>
+
+        <div class="panel console">
+          <div class="console-head">
+            <h4><i data-icon="terminal"></i>Nhật ký (Console)</h4>
+            <button id="log-clear"><i data-icon="trash"></i>Xóa log</button>
+            <button id="log-copy"><i data-icon="copy"></i>Sao chép</button>
+            <button id="log-save"><i data-icon="download"></i>Lưu log</button>
+          </div>
+          <div id="log" class="selectable"></div>
+        </div>
+      </section>
+
+      <!-- ================= DEVICES ================= -->
+      <section class="page" id="page-devices">
+        <div class="page-head"><i data-icon="chip" class="big"></i><div><h2>Thiết bị</h2><p>Các cổng COM đang có trên máy</p></div>
+          <button class="btn small outline" id="refresh-ports"><i data-icon="refresh"></i>Quét lại</button></div>
+        <div class="panel list"><table><thead><tr><th>Cổng</th><th>Mô tả</th><th>VID : PID</th><th>Số seri</th><th></th></tr></thead><tbody id="device-rows"></tbody></table></div>
+      </section>
+
+      <!-- ================= FIRMWARE ================= -->
+      <section class="page" id="page-firmware">
+        <div class="page-head"><i data-icon="layers" class="big"></i><div><h2>Thư viện Firmware</h2><p id="library-path"></p></div>
+          <button class="btn small outline" id="library-open"><i data-icon="folder"></i>Mở thư mục</button>
+          <button class="btn small primary" id="library-add"><i data-icon="plus"></i>Thêm firmware</button></div>
+        <div class="panel list web"><div class="list-head"><h4><i data-icon="cloud"></i>Từ 1LAB.vn</h4><button id="web-refresh"><i data-icon="refresh"></i>Tải lại</button></div>
+          <table><thead><tr><th>Firmware</th><th>Thiết bị</th><th>Phiên bản</th><th>Địa chỉ</th><th>Dung lượng</th><th></th></tr></thead><tbody id="web-rows"></tbody></table></div>
+        <div class="panel list"><div class="list-head"><h4><i data-icon="folder"></i>Trên máy này</h4></div><table><thead><tr><th>Tên file</th><th>Dung lượng</th><th>Cập nhật</th><th></th></tr></thead><tbody id="library-rows"></tbody></table></div>
+      </section>
+
+      <!-- ================= HISTORY ================= -->
+      <section class="page" id="page-history">
+        <div class="page-head"><i data-icon="history" class="big"></i><div><h2>Lịch sử nạp</h2><p>Tối đa 500 lần nạp gần nhất</p></div>
+          <button class="btn small outline" id="history-clear"><i data-icon="trash"></i>Xóa lịch sử</button></div>
+        <div class="panel list"><table><thead><tr><th>Thời điểm</th><th>Kiểu</th><th>Cổng / IP</th><th>File</th><th>Dung lượng</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><i data-icon="gear" class="big"></i><div><h2>Cài đặt</h2><p>Thay đổi được lưu ngay</p></div></div>
+        <div class="panel form">
+          <label class="check"><input type="checkbox" data-setting="auto_detect"><span></span>Tự nhận diện chip khi cắm thiết bị mới (thiết bị sẽ khởi động lại)</label>
+          <div><label>Số lần thử kết nối</label><div class="field"><input type="number" min="1" max="50" data-setting="connect_attempts"></div></div>
+          <div><label>Địa chỉ web Kho Firmware (nút "Truy cập ngay")</label><div class="field"><input data-setting="store_url" placeholder="https://1lab.vn/firmware" spellcheck="false"></div></div>
+          <div><label>Thư mục thư viện firmware</label>
+            <div class="file-row"><div class="field"><input data-setting="library_dir" spellcheck="false"></div><button class="icon-btn" id="pick-library"><i data-icon="folder"></i></button></div></div>
+          <label class="check"><input type="checkbox" data-setting="auto_update"><span></span>Tự kiểm tra bản cập nhật khi mở phần mềm</label>
+          <div><label>Địa chỉ file cập nhật latest.json (để trống: dùng địa chỉ mặc định)</label>
+            <div class="field"><input data-setting="update_url" placeholder="https://…/latest.json" spellcheck="false"></div></div>
+          <div class="update-row"><button class="btn small outline" id="check-update"><i data-icon="refresh"></i>Kiểm tra cập nhật</button><span id="update-status" class="muted"></span></div>
+        </div>
+      </section>
+    </main>
+
+    <aside id="info">
+      <div class="card">
+        <h4><i data-icon="info"></i>Thông tin thiết bị</h4>
+        <dl>
+          <div><dt><i data-icon="board"></i>Tên thiết bị</dt><dd id="i-name">—</dd></div>
+          <div><dt><i data-icon="chip"></i>Chip</dt><dd id="i-chip">—</dd></div>
+          <div><dt><i data-icon="database"></i>Flash</dt><dd id="i-flash">—</dd></div>
+          <div><dt><i data-icon="memory"></i>PSRAM</dt><dd id="i-psram">—</dd></div>
+          <div><dt><i data-icon="plug"></i>VID : PID</dt><dd id="i-vidpid">—</dd></div>
+          <div><dt><i data-icon="memory"></i>Số seri</dt><dd id="i-serial" class="selectable">—</dd></div>
+        </dl>
+      </div>
+      <div class="card quick">
+        <h4><i data-icon="rocket"></i>Thao tác nhanh</h4>
+        <button class="job" id="q-reset"><i data-icon="refresh"></i>Reset thiết bị</button>
+        <button class="job" id="q-boot"><i data-icon="chip"></i>Vào chế độ nạp (Boot)</button>
+        <button class="job" id="q-test"><i data-icon="wifi"></i>Kiểm tra kết nối</button>
+        <button class="job" id="q-monitor"><i data-icon="terminal"></i>Mở Serial Monitor</button>
+      </div>
+      <div class="card shop">
+        <i data-icon="cloud"></i>
+        <h3>Kho Firmware</h3>
+        <p>Tải firmware chính thức và<br>cộng đồng từ 1LAB</p>
+        <button class="btn primary" id="store"><i data-icon="arrow"></i>Truy cập ngay</button>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+
+<div id="monitor" class="modal" hidden>
+  <div class="modal-box">
+    <div class="console-head">
+      <h4><i data-icon="terminal"></i>Serial Monitor <span id="monitor-port"></span></h4>
+      <div class="field select small"><select id="monitor-baud"><option>9600</option><option>57600</option><option>74880</option><option>115200</option><option>230400</option><option>460800</option><option>921600</option></select></div>
+      <button id="monitor-clear"><i data-icon="trash"></i>Xóa</button>
+      <button id="monitor-save"><i data-icon="download"></i>Lưu</button>
+      <button id="monitor-close"><i data-icon="x"></i>Đóng</button>
+    </div>
+    <pre id="monitor-out" class="selectable"></pre>
+    <form id="monitor-form"><div class="field"><input id="monitor-in" placeholder="Nhập lệnh rồi nhấn Enter" autocomplete="off" spellcheck="false"></div><button class="btn small primary">Gửi</button></form>
+  </div>
+</div>
+
+<div id="dialog" class="modal" hidden>
+  <div class="modal-box small"><h4 id="dialog-title">Xác nhận</h4><p id="dialog-text"></p>
+    <div class="dialog-buttons"><button class="btn small outline" id="dialog-no">Hủy</button><button class="btn small primary" id="dialog-yes">Đồng ý</button></div></div>
+</div>
+
+<div id="toast" hidden></div>
+<div id="edges"><div class="edge edge-n" data-edge="n"></div><div class="edge edge-s" data-edge="s"></div><div class="edge edge-e" data-edge="e"></div><div class="edge edge-w" data-edge="w"></div><div class="edge edge-ne" data-edge="ne"></div><div class="edge edge-nw" data-edge="nw"></div><div class="edge edge-se" data-edge="se"></div><div class="edge edge-sw" data-edge="sw"></div></div>
+
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
