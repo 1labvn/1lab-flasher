@@ -70,3 +70,25 @@ jobs:
           path: |
             release/*.exe
             release/latest.json
+
+  # Chi chay khi day tag v*: dang bo cai thanh GitHub Release
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh run download $env:GITHUB_RUN_ID -n release -D release
+          if ($LASTEXITCODE -ne 0) { throw "Download artifact failed" }
+          $manifest = Get-Content release/latest.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ("v$($manifest.version)" -ne $env:TAG) { throw "Tag $env:TAG does not match version $($manifest.version)" }
+          gh release create $env:TAG "release/$($manifest.url)" release/latest.json --title "1LAB Flasher $($manifest.version)" --notes-file .github/release-notes.md --verify-tag
+          if ($LASTEXITCODE -ne 0) { throw "Create release failed" }
