@@ -12,6 +12,8 @@
 
   function sidebar() {
     $("#nav [data-page=dashboard] i").innerHTML = icon("home");
+    // Thanh tab bị ẩn trên macOS nên Dashboard phải đưa về màn nạp một file
+    $("#nav [data-page=dashboard]").addEventListener("click", () => ctx.showTab("single"));
     $("#nav [data-page=devices] i").innerHTML = icon("usb");
     const extra = node('<div id="nav-extra"></div>');
     for (const [tab, name, label] of [["ota", "wifi", "OTA (Wi-Fi)"], ["tools", "tools", "Tiện ích"]]) {
