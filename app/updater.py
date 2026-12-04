@@ -7,7 +7,9 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import subprocess
+import sys
 import tempfile
 import urllib.request
 from pathlib import Path
@@ -40,11 +42,20 @@ def check_url(url):
     raise UpdateError("Địa chỉ cập nhật phải bắt đầu bằng https://")
 
 
+def _ssl_context():
+    """Python đóng gói trên macOS không đọc được kho chứng chỉ của máy, dùng certifi."""
+    if sys.platform != "darwin":
+        return None
+    import certifi
+
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def _open(url, timeout):
     request = urllib.request.Request(check_url(url), headers={
         "User-Agent": f"1LAB-Flasher/{VERSION}", "Cache-Control": "no-cache"})
     try:
-        response = urllib.request.urlopen(request, timeout=timeout)
+        response = urllib.request.urlopen(request, timeout=timeout, context=_ssl_context())
     except (OSError, ValueError) as exc:
         raise UpdateError(f"Không kết nối được máy chủ cập nhật: {exc}")
     try:
@@ -86,7 +97,8 @@ def download(info, folder=None, progress=None, cancelled=lambda: False, timeout=
     folder.mkdir(parents=True, exist_ok=True)
     # Tên file tự đặt từ số phiên bản đã kiểm tra, không lấy từ máy chủ.
     version = ".".join(str(p) for p in parse_version(info["version"])[:3])
-    target = folder / f"1LAB-Flasher-Setup-{version}.exe"
+    name = f"1LAB-Flasher-{version}.dmg" if sys.platform == "darwin" else f"1LAB-Flasher-Setup-{version}.exe"
+    target = folder / name
     partial = target.with_suffix(".part")
     digest = hashlib.sha256()
     try:
@@ -117,7 +129,10 @@ def download(info, folder=None, progress=None, cancelled=lambda: False, timeout=
 
 
 def run_installer(path):
-    """Mở bộ cài ở chế độ cập nhật; bộ cài tự mở lại phần mềm khi xong."""
+    """Windows: bộ cài chạy ngầm rồi tự mở lại. macOS: mở file .dmg để người dùng kéo vào Applications."""
+    if sys.platform == "darwin":
+        subprocess.Popen(["open", path])
+        return
     env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
     subprocess.Popen([path, "/SILENT", "/CLOSEAPPLICATIONS", "/UPDATE=1"], env=env,
                      close_fds=True)

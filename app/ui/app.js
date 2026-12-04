@@ -5,7 +5,7 @@
 
   const state = {
     settings: {}, ports: [], port: "", device: null, devicePort: "",
-    file: null, ota: null, busy: false, started: 0, timer: 0,
+    file: null, ota: null, busy: false, started: 0, timer: 0, base: [1672, 941],
     rows: [{ on: true, address: "0x0000", path: "" }],
     pendingDetect: "",
   };
@@ -77,7 +77,7 @@
     for (const select of $$(".port-select")) {
       select.replaceChildren(...(state.ports.length
         ? state.ports.map((p) => el("option", { value: p.device, textContent: `${p.device} (${p.description})` }))
-        : [el("option", { value: "", textContent: "Không tìm thấy cổng COM" })]));
+        : [el("option", { value: "", textContent: "Không tìm thấy cổng kết nối" })]));
       select.value = state.port;
     }
     const rows = state.ports.map((p) => {
@@ -104,6 +104,7 @@
     $("#i-vidpid").textContent = dash(p?.vidpid);
     const serial = p?.serial || (d?.mac || "");
     $("#i-serial").textContent = $("#i-serial").title = dash(serial);
+    window.Mac?.sync();
   }
 
   function selectPort(port) {
@@ -133,7 +134,7 @@
   }
 
   async function detect(quiet = false) {
-    if (!state.port) return toast("Chưa có cổng COM nào");
+    if (!state.port) return toast("Chưa có cổng kết nối nào");
     check(await api.detect(state.port, quiet));
   }
 
@@ -161,6 +162,7 @@
     if (value >= 0) {
       bar.style.width = value + "%";
       $("#percent").textContent = Math.floor(value) + "%";
+      window.Mac?.progress(value);
     } else $("#percent").textContent = "…";
     if (label) setStatus(label + " …");
   }
@@ -179,7 +181,7 @@
     boot: ["Đang vào chế độ nạp", "Thiết bị đang ở chế độ Boot"],
     backup: ["Đang sao lưu flash", "Sao lưu hoàn tất"],
     merge: ["Đang gộp file", "Đã gộp file"],
-    update: ["Đang cập nhật phần mềm", "Đang mở bộ cài, phần mềm sẽ đóng lại"],
+    update: ["Đang cập nhật phần mềm", "Đang mở bản mới, phần mềm sẽ đóng lại"],
     web_download: ["Đang tải firmware", "Đã tải firmware, bấm Nạp để ghi vào thiết bị"],
   };
 
@@ -194,6 +196,7 @@
       state.started = performance.now();
       clearInterval(state.timer);
       state.timer = setInterval(() => ($("#elapsed").textContent = ((performance.now() - state.started) / 1000).toFixed(1) + " giây"), 100);
+      window.Mac?.job(e);
       return;
     }
     clearInterval(state.timer);
@@ -209,6 +212,7 @@
       setStatus(e.message, "fail");
       if (e.name === "detect") { state.device = null; renderDevice(); }
     }
+    window.Mac?.job(e);
     if (page === "history") loadHistory();
     if (e.name === "web_download" && e.ok) useDownloaded(e);
   }
@@ -236,6 +240,7 @@
     $(name).title = info ? info.path : "";
     $(name).classList.toggle("muted", !info);
     $(size).textContent = info ? fmtSize(info.size) : "";
+    window.Mac?.sync();
   }
 
   async function chooseFile(kind) {
@@ -290,11 +295,13 @@
   const multiSegments = () => state.rows.filter((r) => r.on).map((r) => ({ address: r.address, path: r.path }));
 
   async function startFlash(segments, erase, verify) {
-    if (!state.port) return toast("Chưa chọn cổng COM");
+    if (!state.port) return toast("Chưa chọn cổng kết nối");
     if (!segments.length || segments.some((s) => !s.path)) return toast("Hãy chọn file firmware");
     const lowest = Math.min(...segments.map((s) => Number(s.address) || 0));
     if (erase && lowest > 0x2000 &&
         !(await confirmBox(`Xoá toàn bộ flash rồi chỉ ghi từ 0x${lowest.toString(16)} sẽ làm mất bootloader và bảng phân vùng, thiết bị có thể không khởi động. Vẫn tiếp tục?`))) return;
+    const single = segments.length === 1 && state.file?.path === segments[0].path ? state.file.size : 0;
+    window.Mac?.plan(single, verify);
     check(await api.flash({ port: state.port, baud: +$("#baud").value, erase, verify, segments }));
   }
 
@@ -352,15 +359,19 @@
 
   function showPage(name) {
     page = name;
-    $$("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+    $$("#nav button[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
     $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
     if (name === "firmware") { loadWeb(); loadLibrary(); }
     if (name === "history") loadHistory();
+    window.Mac?.nav(page, currentTab());
   }
+
+  const currentTab = () => $(".tab.active").id.slice(4);
 
   function showTab(name) {
     $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     $$(".tab").forEach((t) => t.classList.toggle("active", t.id === "tab-" + name));
+    window.Mac?.nav(page, name);
   }
 
   function applySettings(s) {
@@ -379,7 +390,9 @@
   async function offerUpdate() {
     if (!update || !$("#dialog").hidden) return;
     const notes = update.notes ? `\n\n${update.notes}` : "";
-    const yes = await confirmBox(`Đã có phiên bản v${update.version}.${notes}\n\nPhần mềm sẽ tải bộ cài, đóng lại và tự mở sau khi cập nhật.`,
+    const how = state.mac ? "Phần mềm sẽ tải file .dmg, mở ra rồi đóng lại. Hãy kéo 1LAB Flasher vào Applications và mở lại."
+      : "Phần mềm sẽ tải bộ cài, đóng lại và tự mở sau khi cập nhật.";
+    const yes = await confirmBox(`Đã có phiên bản v${update.version}.${notes}\n\n${how}`,
       "Cập nhật phần mềm", "Cập nhật ngay", "Để sau");
     if (!yes) return;
     showPage("dashboard");
@@ -398,6 +411,7 @@
     }
     update = result.latest ? null : result;
     $("#update-badge").hidden = !update;
+    window.Mac?.update(!!update);
     status.textContent = update ? `Có bản mới v${update.version}` : `Bạn đang dùng bản mới nhất (v${result.version})`;
     if (update) {
       $("#update-badge").textContent = `Cập nhật v${update.version}`;
@@ -426,7 +440,7 @@
 
   // ---------- thu phóng theo cửa sổ ----------
   function fit() {
-    const scale = Math.min(innerWidth / 1672, innerHeight / 941);
+    const scale = Math.min(innerWidth / state.base[0], innerHeight / state.base[1]);
     const app = $("#app");
     app.style.transform = `scale(${scale})`;
     app.style.width = innerWidth / scale + "px";
@@ -440,9 +454,9 @@
     $("#win-min").onclick = () => api.minimize();
     $("#win-max").onclick = () => api.toggle_maximize();
     $("#win-close").onclick = () => api.close();
-    $("#titlebar").ondblclick = (e) => { if (!e.target.closest("button")) api.toggle_maximize(); };
+    $("#titlebar").ondblclick = (e) => { if (!state.mac && !e.target.closest("button")) api.toggle_maximize(); };
 
-    $$("#nav button").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
+    $$("#nav button[data-page]").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
     $$("#tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
     $$(".port-select").forEach((s) => (s.onchange = () => selectPort(s.value)));
     $("#copy-port").onclick = () => state.port && copy(state.port);
@@ -462,7 +476,7 @@
 
     $("#flash").onclick = () => startFlash(state.file ? [{ address: address(), path: state.file.path }] : [], $("#erase").checked, $("#verify").checked);
     $("#erase-flash").onclick = async () => {
-      if (!state.port) return toast("Chưa chọn cổng COM");
+      if (!state.port) return toast("Chưa chọn cổng kết nối");
       if (await confirmBox(`Xoá toàn bộ flash của thiết bị trên ${state.port}? Không thể khôi phục.`)) check(await api.erase(state.port, +$("#baud").value));
     };
     $$(".btn.stop").forEach((b) => (b.onclick = () => api.stop()));
@@ -496,8 +510,8 @@
     $("#log-copy").onclick = () => copy(logText());
     $("#log-save").onclick = async () => { if (check(await api.save_text(logText(), "1lab-flasher-log.txt"))) toast("Đã lưu log"); };
 
-    $("#q-reset").onclick = async () => state.port ? check(await api.reset_device(state.port)) : toast("Chưa chọn cổng COM");
-    $("#q-boot").onclick = async () => state.port ? check(await api.boot_mode(state.port)) : toast("Chưa chọn cổng COM");
+    $("#q-reset").onclick = async () => state.port ? check(await api.reset_device(state.port)) : toast("Chưa chọn cổng kết nối");
+    $("#q-boot").onclick = async () => state.port ? check(await api.boot_mode(state.port)) : toast("Chưa chọn cổng kết nối");
     $("#q-test").onclick = () => { showPage("dashboard"); detect(); };
     $("#q-monitor").onclick = openMonitor;
     $("#store").onclick = async () => {
@@ -540,6 +554,16 @@
     api = window.pywebview.api;
     const boot = await api.init();
     $("#version").textContent = "v" + boot.version;
+    state.mac = boot.platform === "mac";
+    if (state.mac) {
+      state.base = [1443, 924];
+      window.Mac.setup({
+        state, fmtSize, showPage, showTab, confirm: confirmBox, api: () => api,
+        clearFile: () => { showFile("file", null); api.save_settings({ last_file: "" }); },
+        notify: () => (!update ? toast("Không có thông báo mới") : state.busy ? toast("Hãy đợi tác vụ hiện tại chạy xong") : offerUpdate()),
+      });
+      fit();
+    }
     applySettings(boot.settings);
     const s = boot.settings;
     $("#baud").value = String(s.baud);
@@ -555,6 +579,7 @@
     setBusy(false);
     setPorts(boot.ports, true);
     log(`1LAB Flasher v${boot.version} đã sẵn sàng`);
+    log(`Hệ điều hành: ${boot.os}`);
     if (s.auto_detect && portInfo()?.esp) state.pendingDetect = state.port;
     poll();
     if (s.auto_update) checkUpdate(false);

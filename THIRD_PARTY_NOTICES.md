@@ -13,6 +13,8 @@
 | [bottle](https://github.com/bottlepy/bottle) | MIT |
 | [PyInstaller bootloader](https://pyinstaller.org) | GPL-2.0-or-later kèm ngoại lệ cho phần mềm đóng gói |
 | [Python](https://www.python.org) | PSF-2.0 |
+| [certifi](https://github.com/certifi/python-certifi) (bản macOS) | MPL-2.0 |
+| [PyObjC](https://github.com/ronaldoussoren/pyobjc) (bản macOS) | MIT |
 
 Toàn văn giấy phép đi kèm từng gói trên PyPI. Microsoft Edge WebView2 Runtime là thành phần
 của hệ điều hành/Microsoft, không được đóng gói trong bộ cài.

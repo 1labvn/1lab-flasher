@@ -1,0 +1,126 @@
+/* Giao diện macOS, kích thước gốc 1443 x 924. Mọi luật đều nằm dưới body.mac. */
+body.mac { --bg: #161920; --side: #1a1d24; --panel: #1b1e26; --field: #232731; --line: #3a404c;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+.mac #app { width: 1443px; height: 924px; }
+/* Ba nút đỏ/vàng/xanh và việc đổi kích thước do macOS đảm nhiệm */
+.mac #edges, .mac .window-buttons, .mac .brand, .mac #info, .mac #update-badge, .mac .tabs,
+.mac #page-dashboard > .page-head, .mac #browse { display: none !important; }
+
+/* ---------- Sidebar ---------- */
+.mac #sidebar { width: 216px; position: relative; overflow: hidden; background: linear-gradient(180deg, #1c2028, #171a20); }
+.mac #sidebar::after { content: ""; position: absolute; left: -90px; bottom: -70px; width: 380px; height: 300px; pointer-events: none;
+  background: radial-gradient(ellipse at 15% 75%, #ff7a0ecc, #ff7a0e33 38%, transparent 66%); }
+.mac .logo { height: 134px; padding: 59px 0 0 40px; }
+.mac .logo img { width: 128px; }
+.mac #nav { gap: 4px; padding: 0 10px 0 13px; position: relative; z-index: 1; }
+.mac #nav button { height: 53px; gap: 22px; font-size: 16.5px; font-weight: 600; padding: 0 22px; border-radius: 8px; color: #e1e5ea; }
+.mac #nav i { font-size: 22px; }
+.mac #nav-extra { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2c323c; }
+
+/* ---------- Đầu trang ---------- */
+.mac #titlebar { height: 128px; border: 0; background: none; padding: 20px 26px 0 19px; }
+.mac #titlebar::after { display: none; }
+.mac .mac-title { margin-right: auto; }
+.mac #titlebar h1 { font-size: 29px; line-height: 1.2; }
+.mac .mac-title p { font-size: 15.5px; color: #e3e6eb; margin-top: 2px; }
+.mac .badge, .mac .mac-os { display: flex; align-items: center; justify-content: center; gap: 10px; height: 41px; margin: 0;
+  border-radius: 8px; border: 1px solid var(--line); background: #1e222a; color: #fff; font-size: 15.5px; font-weight: 600; }
+.mac .badge { width: 110px; }
+.mac .badge::before { content: "✓"; width: 20px; height: 20px; border-radius: 50%; background: #2fc21c; display: grid; place-items: center; font-size: 13px; }
+.mac .mac-tools { display: flex; align-items: center; gap: 16px; margin-left: 18px; }
+.mac .mac-os { width: 129px; border-color: #5a616e; }
+.mac .mac-os i { font-size: 19px; }
+.mac .mac-tools button { position: relative; width: 41px; height: 41px; display: grid; place-items: center; font-size: 22px; margin-left: 5px; }
+.mac #mac-count { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--orange); font-size: 11px; line-height: 16px; }
+.mac #mac-home { background: #fff; color: #7a818c; border-radius: 50%; font-size: 30px; overflow: hidden; }
+
+/* ---------- Bố cục ---------- */
+.mac main { padding: 1px 20px 23px 20px; }
+.mac #page-dashboard.active { display: grid; grid-template-columns: 648px minmax(0, 1fr); grid-template-rows: 192px 404px minmax(0, 1fr); gap: 16px 20px; }
+.mac #page-dashboard { grid-template-areas: "hero hero" "work console" "progress console"; row-gap: 16px; }
+.mac .hero { grid-area: hero; height: auto; border: 1px solid #353c48; box-shadow: none; background: linear-gradient(100deg, #1d2028, #1b1e26); }
+.mac .hero > img { width: 240px; margin: 0 34px 0 26px; }
+.mac .pill { background: #2fb516; --tick: #2fb516; font-weight: 600; }
+.mac .pill.off { background: #4a515d; --tick: #4a515d; }
+.mac .hero h3 { font-size: 31px; margin: 8px 0 6px; }
+.mac .specs { flex-direction: column; gap: 5px; }
+.mac .specs span { gap: 12px; color: #aab2bd; }
+.mac .specs b { color: #fff; min-width: 90px; margin-left: 20px; }
+.mac .hero-port { width: 564px; height: 148px; padding: 2px 30px 0 54px; display: flex; flex-direction: column; justify-content: space-between; }
+.mac .mac-row { display: flex; align-items: center; gap: 22px; }
+.mac .mac-row > i { font-size: 23px; }
+.mac .mac-row label { display: block; margin: 0; font-weight: 400; font-size: 14px; color: #d6dae0; }
+.mac .mac-row b { font-size: 16px; font-weight: 600; }
+.mac #mac-state.good { color: #4fdc2f; }
+.mac #copy-port { margin-left: 8px; padding: 0 4px; font-size: 13px; vertical-align: middle; color: #aab2bd; }
+
+/* ---------- Chọn firmware ---------- */
+.mac .work { grid-area: work; height: auto; min-height: 0; padding: 14px 22px 14px 23px; }
+.mac .tab { height: auto; flex: 1; min-height: 0; }
+.mac .tab:not(.active) { display: none; }
+.mac label.title { display: flex; align-items: center; gap: 15px; font-size: 17.5px; margin-bottom: 11px; }
+.mac label.title i { color: var(--orange); font-size: 23px; }
+.mac #tab-single .file-row .field { height: 62px; padding: 0 16px 0 23px; gap: 24px; display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: 1fr 1fr; column-gap: 24px; row-gap: 0; }
+.mac #file-box > i { grid-row: 1 / 3; width: 40px; height: 46px; align-self: center; justify-content: center; align-items: center; border-radius: 6px; background: linear-gradient(180deg, #ff9526, #f46d06); color: #fff; font-size: 21px; }
+.mac #file-name { grid-column: 2; grid-row: 1; align-self: end; font-weight: 700; font-size: 16.5px; }
+.mac #file-size { grid-column: 2; grid-row: 2; align-self: start; font-size: 13.5px; color: #aab2bd; }
+.mac #mac-clear { grid-column: 3; grid-row: 1 / 3; align-self: center; padding: 6px; font-size: 14px; }
+.mac #tab-single .grid3 { grid-template-columns: minmax(0, 1fr) 140px 140px; gap: 14px; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid #323945; }
+.mac #tab-single .grid3 label { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 7px; }
+.mac #tab-single .grid3 > div { min-width: 0; }
+.mac .field select { text-overflow: ellipsis; }
+.mac .field { height: 39px; border-radius: 8px; gap: 10px; padding: 0 10px 0 14px; }
+.mac #tab-single .grid3 .field > i { display: none; }
+.mac #address-custom { width: 70px; padding-left: 6px; }
+.mac #mac-more { display: flex; align-items: center; gap: 12px; align-self: flex-start; margin-top: 10px; font-weight: 600; font-size: 15px; }
+.mac #mac-more[aria-expanded="false"] i { transform: rotate(180deg); }
+.mac #tab-single .checks { display: grid; grid-template-columns: 341px 1fr; gap: 11px 0; margin: 12px 0 0 5px; }
+.mac .actions { gap: 20px; padding: 0; }
+.mac .btn { height: 53px; border-radius: 9px; font-size: 16px; }
+.mac .actions .btn.primary { flex: 1 1 0; }
+.mac .actions .btn.outline { flex: 0 0 246px; }
+.mac .actions .btn.stop { flex: 0 0 96px; padding: 0; gap: 8px; }
+.mac .actions .btn.stop:disabled { display: none; }
+.mac #tab-tools .actions .btn.stop, .mac #tab-ota .actions .btn.stop { flex: 0 0 120px; }
+.mac #tab-multi .rows { height: auto; flex: 1; min-height: 0; margin-bottom: 8px; }
+.mac #tab-multi .inline { flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.mac #tab-multi .inline .select { width: 520px; }
+.mac #tab-ota .grid3 { grid-template-columns: 1fr 120px 180px; gap: 14px; margin-top: 16px; }
+.mac #tab-ota .checks { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 18px; }
+.mac .tool-grid { grid-template-columns: repeat(2, 1fr); margin-bottom: 10px; }
+
+/* ---------- Tiến trình ---------- */
+.mac .mac-progress { grid-area: progress; min-height: 0; padding: 13px 22px 0 24px; display: flex; flex-direction: column; }
+.mac .mac-progress h4 { display: flex; align-items: center; gap: 15px; font-size: 17px; }
+.mac .mac-progress h4 i { color: var(--orange); font-size: 23px; }
+.mac .progress-row { margin-top: 14px; gap: 16px; }
+.mac #bar { background: linear-gradient(180deg, var(--orange2), #f96c04); }
+.mac #bar.fail { background: var(--red); }
+.mac .status-row { gap: 0; margin-top: 11px; }
+.mac .stat { gap: 14px; width: 150px; flex: none; }
+.mac .stat > i { font-size: 24px; }
+.mac .stat label { display: block; font-size: 13px; color: #aab2bd; }
+.mac .stat em { font-weight: 700; font-size: 15.5px; }
+.mac #status { flex: 1; margin: 0 0 0 6px; padding-left: 20px; border-left: 1px solid #323945; height: 34px; }
+.mac #status i { font-size: 22px; }
+.mac #status b { max-width: 130px; white-space: normal; font-size: 13.5px; line-height: 1.2; max-height: 34px; }
+
+/* ---------- Nhật ký ---------- */
+.mac .console { grid-area: console; position: relative; margin: 0; padding: 0; overflow: hidden; }
+.mac .console.expanded { position: fixed; inset: 128px 20px 23px 236px; z-index: 5; }
+.mac .console-head { height: 53px; padding: 0 19px; gap: 24px; border-bottom: 1px solid #323945; }
+.mac .console-head h4 { font-size: 17px; gap: 15px; }
+.mac .console-head h4 i { color: var(--orange); font-size: 23px; }
+.mac .console-head button { font-size: 17px; gap: 0; }
+.mac #log { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 10px 14px 10px 22px; font: 12.6px/1.7 Menlo, "SF Mono", Consolas, monospace; }
+.mac #log div { gap: 12px; }
+.mac #mac-done { display: flex; align-items: center; justify-content: center; gap: 22px; flex: none; margin: 0 20px 20px; min-height: 93px; padding: 12px;
+  border: 1px solid #45c22a; border-radius: 9px; background: linear-gradient(180deg, #1d3a1c, #172a1a); color: #4fdc2f; --tick: #fff; }
+.mac #mac-done i { font-size: 46px; }
+.mac #mac-done b { font-size: 19px; }
+.mac #mac-done p { font-size: 14px; color: #d8e0d8; white-space: pre; margin-top: 4px; }
+
+/* ---------- Các trang khác ---------- */
+.mac #page-devices .quick { flex: none; flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
+.mac #page-devices .quick h4 { width: 100%; }
+.mac #page-devices .quick button { gap: 14px; }

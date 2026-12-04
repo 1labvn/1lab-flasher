@@ -1,6 +1,5 @@
 """Cầu nối giữa giao diện (JavaScript) và phần xử lý Python."""
 import json
-import os
 import queue
 import threading
 import time
@@ -13,6 +12,7 @@ import webview
 
 import flasher
 import ota
+import system
 import updater
 import webstore
 from store import Store
@@ -68,7 +68,8 @@ class Api:
     # ---------- khởi tạo, cài đặt ----------
     def init(self):
         return {"version": VERSION, "settings": self._store.settings(),
-                "ports": flasher.scan_ports()}
+                "ports": flasher.scan_ports(), "platform": system.ui_platform(),
+                "os": system.os_label()}
 
     def save_settings(self, changes):
         return self._store.save_settings(changes)
@@ -89,7 +90,8 @@ class Api:
         self._set_maximized(target)
 
     def start_resize(self, edge):
-        if not self._maximized:
+        # macOS tự đổi kích thước cửa sổ; phần kéo cạnh này chỉ dành cho Windows.
+        if not self._maximized and system.ui_platform() == "win":
             self._resizer.start(self._window.native.Handle.ToInt64(), edge)
 
     def _set_maximized(self, value):
@@ -164,7 +166,7 @@ class Api:
         folder = self._store.settings()["library_dir"]
         try:
             Path(folder).mkdir(parents=True, exist_ok=True)
-            os.startfile(folder)
+            system.open_folder(folder)
         except OSError as exc:
             return {"error": str(exc)}
         return {"ok": True}
@@ -207,6 +209,9 @@ class Api:
 
         return self._start("web_download", work)
 
+    def open_home(self):
+        webbrowser.open("https://1lab.vn")
+
     # ---------- công việc trên thiết bị ----------
     def _start(self, name, work):
         """Chạy `work` ở luồng nền; chỉ một công việc tại một thời điểm."""
@@ -241,7 +246,7 @@ class Api:
     def _esptool(self, port, args, baud=115200, chip="auto", before="default-reset",
                  after="hard-reset", on_percent=None, echo=True):
         if not port:
-            raise ValueError("Chưa chọn cổng COM")
+            raise ValueError("Chưa chọn cổng kết nối")
         attempts = int(self._store.settings()["connect_attempts"])
         command = ["--chip", chip, "--port", port, "--baud", str(int(baud)),
                    "--before", before, "--after", after,
@@ -365,7 +370,7 @@ class Api:
 
         if action == "backup":
             if not port:
-                return {"error": "Chưa chọn cổng COM"}
+                return {"error": "Chưa chọn cổng kết nối"}
             path = self._dialog(webview.FileDialog.SAVE,
                                 save_filename=f"backup_{time.strftime('%Y%m%d_%H%M%S')}.bin")
             if not path:
@@ -476,7 +481,7 @@ class Api:
             return {"error": "Đang có tác vụ khác chạy"}
         self.monitor_close()
         if not port:
-            return {"error": "Chưa chọn cổng COM"}
+            return {"error": "Chưa chọn cổng kết nối"}
         try:
             link = serial.Serial()
             link.port, link.baudrate, link.timeout = port, int(baud), 0.1

@@ -22,6 +22,19 @@ def run_esptool(args):
     esptool._main()
 
 
+def show_traffic_lights(window):
+    """pywebview ẩn ba nút đỏ/vàng/xanh của cửa sổ không viền; hiện lại nút thật của macOS."""
+    import AppKit
+    from PyObjCTools import AppHelper
+
+    def show():
+        for kind in (AppKit.NSWindowCloseButton, AppKit.NSWindowMiniaturizeButton,
+                     AppKit.NSWindowZoomButton):
+            window.native.standardWindowButton_(kind).setHidden_(False)
+
+    AppHelper.callAfter(show)
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--esptool":
         run_esptool(sys.argv[2:])
@@ -31,9 +44,11 @@ def main():
 
     import webview
 
+    import system
     from api import Api
 
-    width, height = 1672, 941
+    mac = system.ui_platform() == "mac"
+    width, height = (1443, 924) if mac else (1672, 941)
     if os.name == "nt":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("1LAB.Flasher")
     api = Api()
@@ -46,6 +61,9 @@ def main():
     api._attach(window)
 
     def before_show():
+        if system.is_mac():
+            show_traffic_lights(window)
+            return
         # Cửa sổ không viền: giới hạn vùng phóng to để không che thanh Taskbar.
         try:
             from System.Windows.Forms import Screen
@@ -59,7 +77,8 @@ def main():
     window.events.maximized += lambda: api._set_maximized(True)
     window.events.restored += lambda: api._set_maximized(False)
     window.events.closed += api._shutdown
-    webview.start(icon=str(BASE / "ui" / "assets" / "icon.ico"))
+    icon = "icon-mac.png" if system.is_mac() else "icon.ico"
+    webview.start(icon=str(BASE / "ui" / "assets" / icon))
 
 
 if __name__ == "__main__":

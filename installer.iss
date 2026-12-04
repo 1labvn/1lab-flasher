@@ -1,6 +1,6 @@
 ﻿; Bộ cài 1LAB Flasher - biên dịch bằng Inno Setup 6
 #ifndef AppVersion
-  #define AppVersion "1.4.1"
+  #define AppVersion "1.5.0"
 #endif
 
 [Setup]

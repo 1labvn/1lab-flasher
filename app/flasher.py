@@ -19,9 +19,13 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 def scan_ports():
     ports = []
     for p in list_ports.comports():
+        # macOS luôn có cổng ảo (Bluetooth, debug-console) không mang mã USB
+        if sys.platform == "darwin" and p.vid is None:
+            continue
+        description = p.description if p.description not in (None, "", "n/a") else p.manufacturer
         ports.append({
             "device": p.device,
-            "description": re.sub(r"\s*\(COM\d+\)\s*$", "", p.description or "Serial Port"),
+            "description": re.sub(r"\s*\(COM\d+\)\s*$", "", description or "Serial Port"),
             "vid": p.vid,
             "pid": p.pid,
             "vidpid": f"{p.vid:04X} : {p.pid:04X}" if p.vid is not None else "",

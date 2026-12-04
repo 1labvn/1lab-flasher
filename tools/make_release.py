@@ -32,11 +32,17 @@ def main():
     parser.add_argument("--base-url", default="", help="thư mục chứa bộ cài, nếu khác chỗ latest.json")
     parser.add_argument("--notes", default=os.environ.get("RELEASE_NOTES", ""),
                         help="nội dung thay đổi hiện cho người dùng (hoặc biến RELEASE_NOTES)")
+    parser.add_argument("--mac", metavar="ARCH", choices=("arm64", "x86_64"),
+                        help="tạo latest-mac-ARCH.json cho bản macOS")
     args = parser.parse_args()
-    installer = ROOT / "release" / f"1LAB-Flasher-Setup-{VERSION}.exe"
+    if args.mac:
+        name, manifest_name = f"1LAB-Flasher-{VERSION}-mac-{args.mac}.dmg", f"latest-mac-{args.mac}.json"
+    else:
+        name, manifest_name = f"1LAB-Flasher-Setup-{VERSION}.exe", "latest.json"
+    installer = ROOT / "release" / name
     if not installer.is_file():
-        sys.exit(f"Chưa có {installer}. Hãy chạy build.ps1 trước.")
-    target = installer.parent / "latest.json"
+        sys.exit(f"Chưa có {installer}. Hãy chạy build trước.")
+    target = installer.parent / manifest_name
     manifest = build_manifest(installer, VERSION, args.base_url, args.notes)
     target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(target)

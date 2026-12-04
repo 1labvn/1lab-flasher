@@ -1,4 +1,4 @@
-# 1LAB Flasher (Windows)
+# 1LAB Flasher (Windows, macOS)
 
 Phần mềm mã nguồn mở theo giấy phép [GPL-2.0-or-later](LICENSE).
 
@@ -13,11 +13,28 @@ Phần mềm nạp firmware cho các board ESP (ESP8266, ESP32, S2, S3, C3, C6, 
 
 ## Cài đặt
 
-Chạy `release\1LAB-Flasher-Setup-1.4.1.exe`.
+Chạy `release\1LAB-Flasher-Setup-1.5.0.exe`.
 
 - Cần Microsoft Edge WebView2 Runtime (đa số máy Windows 10/11 đã có).
 - Board dùng chip USB-UART CP210x hoặc CH340 cần cài driver của hãng.
 - File cài chưa được ký số nên Windows SmartScreen có thể cảnh báo.
+
+### macOS
+
+Kéo **1LAB Flasher** từ file `.dmg` vào Applications. Bản này chưa được Apple công chứng, nên lần đầu mở
+cần vào **System Settings > Privacy & Security** và chọn **Open Anyway**.
+
+Build trên máy Mac (hoặc để GitHub Actions build, xem `.github/workflows/release.yml`):
+
+```bash
+bash build_mac.sh
+```
+
+Xem thử giao diện macOS trên Windows:
+
+```powershell
+$env:FLASHER_UI = "mac"; .\.venv\Scripts\python.exe app\main.py
+```
 
 ## Tính năng
 
@@ -31,7 +48,7 @@ Chạy `release\1LAB-Flasher-Setup-1.4.1.exe`.
 | Devices / Firmware / History / Settings | Danh sách cổng COM, thư viện firmware, lịch sử nạp, cài đặt |
 
 Nút **Truy cập ngay** (Kho Firmware) mở địa chỉ web bạn nhập trong Settings.
-Các biểu tượng macOS, Android, iOS chỉ để minh hoạ; bản này chỉ chạy trên Windows.
+Các biểu tượng Android, iOS chỉ để minh hoạ; phần mềm chạy trên Windows và macOS.
 
 ## Cập nhật phần mềm qua website
 

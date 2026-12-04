@@ -34,6 +34,8 @@ def auto_update_default():
 
 
 def default_data_dir():
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "1LAB Flasher"
     return Path(os.environ.get("APPDATA") or Path.home()) / "1LAB Flasher"
 
 

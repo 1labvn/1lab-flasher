@@ -158,6 +158,27 @@ class CoreTests(unittest.TestCase):
             webstore.download(items[0], library)
         self.assertEqual(list(path.parent.iterdir()), [])
 
+    def test_mac_ports_and_update_file(self):
+        from collections import namedtuple
+        from unittest import mock
+
+        Port = namedtuple("Port", "device description vid pid serial_number manufacturer")
+        found = [Port("/dev/cu.Bluetooth-Incoming-Port", "n/a", None, None, None, None),
+                 Port("/dev/cu.usbmodem1101", "n/a", 0x303A, 0x1001, "AB", "Espressif")]
+        (self.dir / "app.dmg").write_bytes(b"dmg" * 100)
+        manifest = make_release.build_manifest(self.dir / "app.dmg", "9.1.0")
+        (self.dir / "latest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        info = updater.check(self._serve(), current="1.0")
+        with mock.patch.object(sys, "platform", "darwin"), mock.patch.object(updater, "_ssl_context", lambda: None):
+            with mock.patch.object(flasher.list_ports, "comports", lambda: found):
+                ports = flasher.scan_ports()
+            path = updater.download(info, folder=self.dir / "mac")
+            with mock.patch.object(updater.subprocess, "Popen") as popen:
+                updater.run_installer(path)
+        self.assertEqual([(p["device"], p["description"]) for p in ports], [("/dev/cu.usbmodem1101", "Espressif")])
+        self.assertEqual(Path(path).name, "1LAB-Flasher-9.1.0.dmg")
+        self.assertEqual(popen.call_args[0][0], ["open", path])
+
     def test_window_resize_geometry(self):
         rect = (100, 100, 1300, 900)
         self.assertEqual(winresize.new_rect(rect, "se", 50, -40, 1000, 600), (100, 100, 1350, 860))

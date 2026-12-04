@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "design" / "mockup.webp"
 OUT = ROOT / "app" / "ui" / "assets"
 LOGO = ROOT / "design" / "1lab-logo.svg"
+MAC_SRC = ROOT / "design" / "mockup-mac.webp"
 
 
 def dark_theme_logo():
@@ -82,6 +83,19 @@ def main():
     icon = render_icon().resize((256, 256), Image.LANCZOS)
     icon.save(OUT / "icon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     icon.save(OUT / "icon.png")
+    make_mac_assets()
+
+
+def make_mac_assets():
+    # Icon macOS chừa lề trong suốt quanh khung bo góc, theo lưới icon của Apple
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.alpha_composite(render_icon().resize((850, 850), Image.LANCZOS), (87, 87))
+    canvas.save(OUT / "icon-mac.png")
+    canvas.save(OUT / "icon.icns")
+    if MAC_SRC.is_file():
+        board = Image.open(MAC_SRC).convert("RGB").crop((310, 180, 556, 358))
+        board = board.resize((board.width * 2, board.height * 2), Image.LANCZOS)
+        feather(board.filter(ImageFilter.UnsharpMask(radius=1.5, percent=60)), 40, 20, 24, 14).save(OUT / "board-mac.png")
 
 
 if __name__ == "__main__":
