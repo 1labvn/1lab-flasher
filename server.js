@@ -31,7 +31,7 @@ const corsOrigins = process.env.CORS_ORIGINS || '*';
 app.use(cors({
     origin: corsOrigins === '*' ? true : corsOrigins.split(',').map(s => s.trim()),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Request-ID'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Scanner-Token', 'X-Request-ID'],
     exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'],
     credentials: true,
     maxAge: 86400,
@@ -102,11 +102,13 @@ const authRoutes = require('./src/routes/auth');
 const dashboardRoutes = require('./src/routes/dashboard');
 const manageRoutes = require('./src/routes/manage');
 const paymentRoutes = require('./src/routes/payment');
+const scannerRoutes = require('./src/routes/scanner');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/manage', manageRoutes);
 app.use('/api/v1', paymentRoutes);
+app.use('/api/scanner', scannerRoutes);
 
 // ===== STATIC FILES (Frontend) =====
 app.use(express.static(path.join(__dirname, 'public'), {
