@@ -1,8 +1,12 @@
 .venv/
+node_modules/
 build/
 dist/
 release/
 __pycache__/
+data/*.db
+data/*.db-wal
+data/*.db-shm
 # Ban sao luu flash co the chua mat khau Wi-Fi va token thiet bi
 backups/
 *.bin
